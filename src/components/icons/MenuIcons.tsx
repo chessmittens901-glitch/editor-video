@@ -2,21 +2,12 @@ import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-export function BrandMark(props: IconProps) {
+export function MoreDotsIcon(props: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
-      <path
-        d="M4.5 6.5L11.2 10.6V13.4L4.5 17.5C3.8 17.9 3 17.4 3 16.6V7.4C3 6.6 3.8 6.1 4.5 6.5Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M19.5 6.5L12.8 10.6V13.4L19.5 17.5C20.2 17.9 21 17.4 21 16.6V7.4C21 6.6 20.2 6.1 19.5 6.5Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
+    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" {...props}>
+      <circle cx="3.5" cy="8" r="1.2" />
+      <circle cx="8" cy="8" r="1.2" />
+      <circle cx="12.5" cy="8" r="1.2" />
     </svg>
   );
 }

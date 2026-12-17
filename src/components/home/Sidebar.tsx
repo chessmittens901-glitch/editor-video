@@ -1,4 +1,4 @@
-import { BrandMark, HomeIcon } from "@/components/icons/MenuIcons";
+import { HomeIcon } from "@/components/icons/MenuIcons";
 
 interface SidebarProps {
   activeTab: "home";
@@ -7,13 +7,7 @@ interface SidebarProps {
 export function Sidebar({ activeTab }: SidebarProps) {
   return (
     <aside className="flex w-[216px] shrink-0 flex-col border-r border-[#212125] bg-[#161619]">
-      <div
-        data-tauri-drag-region
-        className="flex h-12 items-center gap-2 px-5 text-[#55555d]"
-      >
-        <BrandMark className="h-[18px] w-[18px]" />
-        <span className="text-[13px] font-medium tracking-tight">CapCut</span>
-      </div>
+      <div data-tauri-drag-region className="h-12" />
 
       <nav className="px-3 pt-4">
         <button
