@@ -12,8 +12,10 @@ import { ChevronDownIcon, PlusIcon } from "@/components/icons/MenuIcons";
 import type { MediaAsset } from "@/types";
 
 interface MediaResourcePanelProps {
+  width: number;
   assets: MediaAsset[];
   onImport: () => void;
+  onAddAssetToTimeline: (asset: MediaAsset) => void;
 }
 
 const TOP_TABS = [
@@ -25,14 +27,27 @@ const TOP_TABS = [
   { id: "transitions", label: "Transiciones", Icon: TransitionsTabIcon },
 ] as const;
 
+const SUB_ITEMS = [
+  { id: "files", label: "Archivos" },
+  { id: "timeline", label: "Línea de tiempo" },
+  { id: "subprojects", label: "Proyectos sec..." },
+] as const;
+
 export function MediaResourcePanel({
+  width,
   assets,
   onImport,
+  onAddAssetToTimeline,
 }: MediaResourcePanelProps) {
   const [activeTab, setActiveTab] = useState<string>("media");
+  const [activeSub, setActiveSub] = useState<string>("files");
+  const [importExpanded, setImportExpanded] = useState(true);
 
   return (
-    <section className="flex w-[340px] shrink-0 flex-col border-r border-[#202024] bg-[#161619]">
+    <section
+      style={{ width }}
+      className="flex shrink-0 flex-col bg-[#161619]"
+    >
       {/* Category icon tabs */}
       <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#202024] px-1.5">
         <div className="flex items-center gap-0.5 overflow-x-auto">
@@ -60,32 +75,37 @@ export function MediaResourcePanel({
         <span className="px-1 text-[11px] text-[#71717a]">&gt;</span>
       </div>
 
-      {/* Sub-sidebar + Dropzone */}
+      {/* Sub-sidebar + Content */}
       <div className="flex min-h-0 flex-1">
         <aside className="flex w-[104px] shrink-0 flex-col gap-0.5 border-r border-[#202024] px-1.5 py-2 text-[11px]">
-          <div className="flex items-center justify-between px-2 py-1.5 font-medium text-[#22c6e6]">
+          <button
+            type="button"
+            onClick={() => setImportExpanded((prev) => !prev)}
+            className="flex items-center justify-between px-2 py-1.5 font-medium text-[#22c6e6]"
+          >
             <span>Importar</span>
-            <ChevronDownIcon className="h-2.5 w-2.5 rotate-180" />
-          </div>
+            <ChevronDownIcon
+              className={`h-2.5 w-2.5 transition-transform ${
+                importExpanded ? "rotate-180" : ""
+              }`}
+            />
+          </button>
 
-          <button
-            type="button"
-            className="rounded bg-[#1f2428] px-2 py-1.5 text-left font-medium text-[#22c6e6]"
-          >
-            Archivos
-          </button>
-          <button
-            type="button"
-            className="rounded px-2 py-1.5 text-left text-[#9b9ba3] transition hover:bg-[#1f1f24] hover:text-white"
-          >
-            Línea de tiempo
-          </button>
-          <button
-            type="button"
-            className="truncate rounded px-2 py-1.5 text-left text-[#9b9ba3] transition hover:bg-[#1f1f24] hover:text-white"
-          >
-            Proyectos sec...
-          </button>
+          {importExpanded &&
+            SUB_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveSub(item.id)}
+                className={`truncate rounded px-2 py-1.5 text-left transition ${
+                  activeSub === item.id
+                    ? "bg-[#1f2428] font-medium text-[#22c6e6]"
+                    : "text-[#9b9ba3] hover:bg-[#1f1f24] hover:text-white"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
 
           <div className="mt-1 flex items-center justify-between px-2 py-1.5 text-[#9b9ba3]">
             <span>Tuyos</span>
@@ -98,7 +118,16 @@ export function MediaResourcePanel({
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-2.5">
-          {assets.length === 0 ? (
+          {activeTab !== "media" ? (
+            <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-[#27272c] bg-[#1d1d21] p-4 text-center">
+              <p className="text-[12px] font-medium text-white capitalize">
+                {TOP_TABS.find((t) => t.id === activeTab)?.label}
+              </p>
+              <p className="mt-1.5 text-[11px] text-[#7c7c85]">
+                Sin elementos en esta categoría todavía.
+              </p>
+            </div>
+          ) : assets.length === 0 ? (
             <button
               type="button"
               onClick={onImport}
@@ -118,23 +147,35 @@ export function MediaResourcePanel({
               </p>
             </button>
           ) : (
-            <div className="flex-1 space-y-1.5 overflow-y-auto">
+            <div className="flex flex-1 flex-col gap-1.5 overflow-y-auto">
+              <button
+                type="button"
+                onClick={onImport}
+                className="flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border border-dashed border-[#34343c] bg-[#1a1a1f] text-[11px] font-medium text-[#22c6e6] transition hover:bg-[#222228]"
+              >
+                <PlusIcon className="h-3.5 w-3.5" />
+                <span>Importar más</span>
+              </button>
               {assets.map((asset) => (
-                <div
+                <button
                   key={asset.id}
-                  className="flex items-center justify-between rounded-md border border-[#27272c] bg-[#1d1d21] px-2.5 py-2 text-[11px]"
+                  type="button"
+                  onClick={() => onAddAssetToTimeline(asset)}
+                  title="Clic para añadir a la línea de tiempo"
+                  className="flex items-center justify-between rounded-md border border-[#27272c] bg-[#1d1d21] px-2.5 py-2 text-left text-[11px] transition hover:border-[#22c6e6]/60 hover:bg-[#222228]"
                 >
                   <span className="truncate text-white">{asset.name}</span>
                   <span className="ml-2 shrink-0 text-[#7c7c85]">
                     {(asset.durationMs / 1000).toFixed(1)}s
                   </span>
-                </div>
+                </button>
               ))}
             </div>
           )}
 
           <button
             type="button"
+            onClick={onImport}
             className="flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border border-[#2d2d33] bg-[#232328] text-[12px] font-medium text-[#e4e4e7] transition hover:bg-[#2c2c32]"
           >
             <RecordCamIcon className="h-3.5 w-3.5" />

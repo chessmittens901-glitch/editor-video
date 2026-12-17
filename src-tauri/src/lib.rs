@@ -13,6 +13,9 @@ pub fn run() {
         .manage(AppState::default())
         .invoke_handler(tauri::generate_handler![
             commands::project::create_project,
+            commands::project::save_project,
+            commands::project::list_projects,
+            commands::project::delete_project,
             commands::project::get_project,
             commands::media::check_ffmpeg,
             commands::media::import_media,

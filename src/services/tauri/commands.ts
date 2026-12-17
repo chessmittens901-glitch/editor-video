@@ -14,6 +14,15 @@ export const tauriCommands = {
   createProject: (name: string): Promise<EditorProject> =>
     invoke<EditorProject>("create_project", { name }),
 
+  saveProject: (project: EditorProject): Promise<void> =>
+    invoke<void>("save_project", { project }),
+
+  listProjects: (): Promise<EditorProject[]> =>
+    invoke<EditorProject[]>("list_projects"),
+
+  deleteProject: (projectId: string): Promise<void> =>
+    invoke<void>("delete_project", { projectId }),
+
   getProject: (): Promise<EditorProject | null> =>
     invoke<EditorProject | null>("get_project"),
 

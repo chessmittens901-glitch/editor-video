@@ -7,7 +7,7 @@ import type { EditorProject } from "@/types";
 
 const STORAGE_KEY = "editor_video_projects_v1";
 
-function buildFallbackProject(name: string): EditorProject {
+function buildLocalProject(name: string): EditorProject {
   return {
     id: crypto.randomUUID(),
     name,
@@ -18,7 +18,24 @@ function buildFallbackProject(name: string): EditorProject {
       sampleRate: 48000,
     },
     assets: [],
-    tracks: [],
+    tracks: [
+      {
+        id: crypto.randomUUID(),
+        name: "Video 1",
+        kind: "video",
+        muted: false,
+        locked: false,
+        clips: [],
+      },
+      {
+        id: crypto.randomUUID(),
+        name: "Audio 1",
+        kind: "audio",
+        muted: false,
+        locked: false,
+        clips: [],
+      },
+    ],
   };
 }
 
@@ -34,6 +51,28 @@ export function App() {
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
+    tauriCommands
+      .listProjects()
+      .then((diskProjects) => {
+        if (!active || diskProjects.length === 0) return;
+        setProjects((prev) => {
+          const map = new Map(prev.map((p) => [p.id, p]));
+          for (const p of diskProjects) {
+            if (!map.has(p.id)) map.set(p.id, p);
+          }
+          return Array.from(map.values());
+        });
+      })
+      .catch(() => {
+        // Running outside Tauri runtime
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
     } catch {
@@ -44,19 +83,23 @@ export function App() {
   const activeProject =
     projects.find((p) => p.id === activeProjectId) ?? null;
 
-  const handleCreateProject = async () => {
+  const persistProject = (project: EditorProject) => {
+    tauriCommands.saveProject(project).catch(() => {});
+  };
+
+  const handleCreateProject = () => {
     const nextIndex = projects.length + 1;
-    const defaultName = `Proyecto ${nextIndex}`;
-
-    let created: EditorProject;
-    try {
-      created = await tauriCommands.createProject(defaultName);
-    } catch {
-      created = buildFallbackProject(defaultName);
-    }
-
+    const created = buildLocalProject(`Proyecto ${nextIndex}`);
     setProjects((prev) => [created, ...prev]);
     setActiveProjectId(created.id);
+    persistProject(created);
+  };
+
+  const handleUpdateProject = (updated: EditorProject) => {
+    setProjects((prev) =>
+      prev.map((p) => (p.id === updated.id ? updated : p)),
+    );
+    persistProject(updated);
   };
 
   const handleDuplicateProject = (projectId: string) => {
@@ -68,6 +111,7 @@ export function App() {
       name: `${source.name} (copia)`,
     };
     setProjects((prev) => [copy, ...prev]);
+    persistProject(copy);
   };
 
   const handleRenameProject = (projectId: string) => {
@@ -75,11 +119,8 @@ export function App() {
     if (!target) return;
     const newName = window.prompt("Nuevo nombre del proyecto:", target.name);
     if (!newName || !newName.trim()) return;
-    setProjects((prev) =>
-      prev.map((p) =>
-        p.id === projectId ? { ...p, name: newName.trim() } : p,
-      ),
-    );
+    const updated = { ...target, name: newName.trim() };
+    handleUpdateProject(updated);
   };
 
   const handleDeleteProject = (projectId: string) => {
@@ -87,6 +128,15 @@ export function App() {
     if (activeProjectId === projectId) {
       setActiveProjectId(null);
     }
+    tauriCommands.deleteProject(projectId).catch(() => {});
+  };
+
+  const handleClearAllProjects = () => {
+    for (const p of projects) {
+      tauriCommands.deleteProject(p.id).catch(() => {});
+    }
+    setProjects([]);
+    setActiveProjectId(null);
   };
 
   const handleImportMedia = async () => {
@@ -103,13 +153,10 @@ export function App() {
       });
       if (typeof selected !== "string") return;
       const asset = await tauriCommands.importMedia(selected);
-      setProjects((prev) =>
-        prev.map((p) =>
-          p.id === activeProject.id
-            ? { ...p, assets: [...p.assets, asset] }
-            : p,
-        ),
-      );
+      handleUpdateProject({
+        ...activeProject,
+        assets: [...activeProject.assets, asset],
+      });
     } catch {
       // Ignore outside Tauri runtime
     }
@@ -143,6 +190,7 @@ export function App() {
       <EditorWorkspace
         project={activeProject}
         onBackHome={() => setActiveProjectId(null)}
+        onUpdateProject={handleUpdateProject}
         onImportMedia={handleImportMedia}
         onExportProject={handleExportProject}
       />
@@ -157,6 +205,7 @@ export function App() {
       onDuplicateProject={handleDuplicateProject}
       onRenameProject={handleRenameProject}
       onDeleteProject={handleDeleteProject}
+      onClearAllProjects={handleClearAllProjects}
     />
   );
 }

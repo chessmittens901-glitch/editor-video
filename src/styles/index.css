@@ -8,3 +8,45 @@
     overflow: hidden;
   }
 }
+
+.timeline-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: #2b2b33;
+  outline: none;
+  cursor: pointer;
+}
+
+.timeline-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #e4e4e7;
+  border: 2px solid #121214;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.timeline-slider:hover::-webkit-slider-thumb {
+  background: #22c6e6;
+  transform: scale(1.15);
+}
+
+.timeline-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #e4e4e7;
+  border: 2px solid #121214;
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.timeline-slider:hover::-moz-range-thumb {
+  background: #22c6e6;
+  transform: scale(1.15);
+}

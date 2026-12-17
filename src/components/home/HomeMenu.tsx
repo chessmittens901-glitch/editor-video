@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { CreateProjectBanner } from "@/components/home/CreateProjectBanner";
 import { ProjectCard } from "@/components/home/ProjectCard";
 import { ProjectsToolbar } from "@/components/home/ProjectsToolbar";
@@ -12,6 +13,7 @@ interface HomeMenuProps {
   onDuplicateProject: (projectId: string) => void;
   onRenameProject: (projectId: string) => void;
   onDeleteProject: (projectId: string) => void;
+  onClearAllProjects: () => void;
 }
 
 export function HomeMenu({
@@ -21,7 +23,15 @@ export function HomeMenu({
   onDuplicateProject,
   onRenameProject,
   onDeleteProject,
+  onClearAllProjects,
 }: HomeMenuProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+
+  const filtered = projects.filter((p) =>
+    p.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
+  );
+
   return (
     <div className="flex h-screen w-screen select-none overflow-hidden bg-[#111113] text-white">
       <Sidebar activeTab="home" />
@@ -33,12 +43,27 @@ export function HomeMenu({
           <CreateProjectBanner onClick={onCreateProject} />
 
           <div className="mt-9">
-            <ProjectsToolbar />
+            <ProjectsToolbar
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              viewMode={viewMode}
+              onToggleViewMode={() =>
+                setViewMode((prev) => (prev === "grid" ? "list" : "grid"))
+              }
+              onClearAll={onClearAllProjects}
+              hasProjects={projects.length > 0}
+            />
           </div>
 
-          {projects.length > 0 && (
-            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {projects.map((project) => (
+          {filtered.length > 0 && (
+            <div
+              className={
+                viewMode === "grid"
+                  ? "mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+                  : "mt-5 flex flex-col gap-2.5 max-w-md"
+              }
+            >
+              {filtered.map((project) => (
                 <ProjectCard
                   key={project.id}
                   project={project}
